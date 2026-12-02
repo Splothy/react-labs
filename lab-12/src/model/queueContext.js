@@ -1,4 +1,4 @@
-import { createContext } from 'react'
+import { createContext, use } from 'react'
 
 export const QueueContext = createContext(null)
 export const QueueDispatchContext = createContext(null)
@@ -17,16 +17,24 @@ export const QueueDispatchContext = createContext(null)
  * рендериться не всередині <QueueProvider>, кидає помилку, у тексті якої
  * названо QueueProvider.
  *
- * Поки що хуки кидають помилку. Вимоги — у тестах
+ * Вимоги — у тестах
  * tests/queueContext.test.jsx і tests/QueueProvider.test.jsx.
  */
 
 /** { queue, canUndo, canRedo } з найближчого QueueProvider. */
 export function useQueue() {
-  throw new Error('Not implemented: useQueue')
+  const value = use(QueueContext)
+  if (value === null) {
+    throw new Error('useQueue must be used within a QueueProvider')
+  }
+  return value
 }
 
 /** dispatch ред'юсера черги з найближчого QueueProvider. */
 export function useQueueDispatch() {
-  throw new Error('Not implemented: useQueueDispatch')
+  const dispatch = use(QueueDispatchContext)
+  if (dispatch === null) {
+    throw new Error('useQueueDispatch must be used within a QueueProvider')
+  }
+  return dispatch
 }
