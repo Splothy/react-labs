@@ -1,14 +1,8 @@
-import { useState } from 'react'
-import HistoryButtons from './components/HistoryButtons.jsx'
-import OrderBoard from './components/OrderBoard.jsx'
 import OrderComposer from './components/OrderComposer.jsx'
-import OrderDetails from './components/OrderDetails.jsx'
+import QueuePanel from './components/QueuePanel.jsx'
 import QueueProvider from './model/QueueProvider.jsx'
 
 export default function App() {
-  // Відкрите замовлення не входить в історію черги.
-  const [openedId, setOpenedId] = useState(null)
-
   return (
     <QueueProvider>
       <div className="app">
@@ -21,14 +15,7 @@ export default function App() {
         </header>
         <div className="workspace">
           <OrderComposer />
-          <main className="queue">
-            <HistoryButtons />
-            <OrderDetails
-              orderId={openedId}
-              onClose={() => setOpenedId(null)}
-            />
-            <OrderBoard onOpen={(order) => setOpenedId(order.id)} />
-          </main>
+          <QueuePanel />
         </div>
       </div>
     </QueueProvider>
