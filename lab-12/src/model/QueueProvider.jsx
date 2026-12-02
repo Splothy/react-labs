@@ -1,32 +1,23 @@
-import { useReducer } from 'react'
+import { useState } from 'react'
+import { createStore } from 'zustand'
 import { loadOrders } from '../data/orders.js'
-import { QueueContext, QueueDispatchContext } from './queueContext.js'
+import { QueueContext } from './queueContext.js'
 import { createInitialState, queueReducer } from './queueReducer.js'
 import { createHistory, withUndo } from './withUndo.js'
 
 const undoableQueue = withUndo(queueReducer)
 
-/**
- * §4.5. Провайдер черги: компонент, який зберігає стан черги в useReducer
- * з withUndo(queueReducer), як зараз App, і передає його через
- * QueueContext і QueueDispatchContext компонентам, отриманим як children.
- *
- * Вимоги — у тестах tests/QueueProvider.test.jsx.
- */
+/** Окреме сховище черги на весь час життя кожного провайдера. */
 export default function QueueProvider({ children }) {
-  const [history, dispatch] = useReducer(undoableQueue, null, () =>
-    createHistory(createInitialState(loadOrders())),
+  const [store] = useState(() =>
+    createStore((set) => ({
+      history: createHistory(createInitialState(loadOrders())),
+      dispatch: (action) =>
+        set((state) => ({
+          history: undoableQueue(state.history, action),
+        })),
+    })),
   )
 
-  return (
-    <QueueContext
-      value={{
-        queue: history.present,
-        canUndo: history.past.length > 0,
-        canRedo: history.future.length > 0,
-      }}
-    >
-      <QueueDispatchContext value={dispatch}>{children}</QueueDispatchContext>
-    </QueueContext>
-  )
+  return <QueueContext value={store}>{children}</QueueContext>
 }
