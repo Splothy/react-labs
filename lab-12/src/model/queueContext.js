@@ -1,3 +1,8 @@
+import { createContext } from 'react'
+
+export const QueueContext = createContext(null)
+export const QueueDispatchContext = createContext(null)
+
 /**
  * Контексти черги замовлень і хуки, які їх читають.
  *
