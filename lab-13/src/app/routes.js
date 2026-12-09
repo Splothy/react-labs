@@ -6,8 +6,6 @@ import NotFoundPage from '../shared/components/NotFoundPage.jsx'
 import RootLayout from './RootLayout.jsx'
 import AccountLayout from '../routes/account/AccountLayout.jsx'
 import ProfilePage from '../routes/account/ProfilePage.jsx'
-import TicketsPage from '../routes/account/TicketsPage.jsx'
-import BookingPage from '../routes/booking/BookingPage.jsx'
 import HydrateFallback from '../shared/components/HydrateFallback.jsx'
 import { guestOnly, requireUser } from './authMiddleware.js'
 
@@ -24,13 +22,25 @@ export const routes = [
       {
         middleware: [requireUser],
         children: [
-          { path: 'booking/:sessionId', Component: BookingPage },
+          {
+            path: 'booking/:sessionId',
+            lazy: {
+              Component: async () =>
+                (await import('../routes/booking/BookingPage.jsx')).default,
+            },
+          },
           {
             path: 'account',
             Component: AccountLayout,
             children: [
               { index: true, Component: ProfilePage },
-              { path: 'tickets', Component: TicketsPage },
+              {
+                path: 'tickets',
+                lazy: {
+                  Component: async () =>
+                    (await import('../routes/account/TicketsPage.jsx')).default,
+                },
+              },
             ],
           },
         ],
