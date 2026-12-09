@@ -4,6 +4,10 @@ import SchedulePage from '../routes/schedule/SchedulePage.jsx'
 import LoginPage from '../routes/login/LoginPage.jsx'
 import NotFoundPage from '../shared/components/NotFoundPage.jsx'
 import RootLayout from './RootLayout.jsx'
+import AccountLayout from '../routes/account/AccountLayout.jsx'
+import ProfilePage from '../routes/account/ProfilePage.jsx'
+import TicketsPage from '../routes/account/TicketsPage.jsx'
+import BookingPage from '../routes/booking/BookingPage.jsx'
 
 export const routes = [
   {
@@ -14,6 +18,15 @@ export const routes = [
       { path: 'movies/:movieId', Component: MoviePage },
       { path: 'schedule', Component: SchedulePage },
       { path: 'login', Component: LoginPage },
+      { path: 'booking/:sessionId', Component: BookingPage },
+      {
+        path: 'account',
+        Component: AccountLayout,
+        children: [
+          { index: true, Component: ProfilePage },
+          { path: 'tickets', Component: TicketsPage },
+        ],
+      },
       { path: '*', Component: NotFoundPage },
     ],
   },
