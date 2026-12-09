@@ -8,23 +8,31 @@ import AccountLayout from '../routes/account/AccountLayout.jsx'
 import ProfilePage from '../routes/account/ProfilePage.jsx'
 import TicketsPage from '../routes/account/TicketsPage.jsx'
 import BookingPage from '../routes/booking/BookingPage.jsx'
+import HydrateFallback from '../shared/components/HydrateFallback.jsx'
+import { guestOnly, requireUser } from './authMiddleware.js'
 
 export const routes = [
   {
     path: '/',
     Component: RootLayout,
+    HydrateFallback,
     children: [
       { index: true, Component: MoviesPage },
       { path: 'movies/:movieId', Component: MoviePage },
       { path: 'schedule', Component: SchedulePage },
-      { path: 'login', Component: LoginPage },
-      { path: 'booking/:sessionId', Component: BookingPage },
+      { path: 'login', Component: LoginPage, middleware: [guestOnly] },
       {
-        path: 'account',
-        Component: AccountLayout,
+        middleware: [requireUser],
         children: [
-          { index: true, Component: ProfilePage },
-          { path: 'tickets', Component: TicketsPage },
+          { path: 'booking/:sessionId', Component: BookingPage },
+          {
+            path: 'account',
+            Component: AccountLayout,
+            children: [
+              { index: true, Component: ProfilePage },
+              { path: 'tickets', Component: TicketsPage },
+            ],
+          },
         ],
       },
       { path: '*', Component: NotFoundPage },
